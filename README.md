@@ -7,6 +7,16 @@ FastQuery is a high-performance, memory-optimized data pipeline built to solve t
 
 ---
 
+## Installation and Usage.
+
+This project runs on Python (I have used v3.13.5). Please create a Virtual Environment if needed. Install the dependencies using `pip install -r requirements.txt`.
+
+There are two steps.
+1. Run the prepare phase - `python3 prepare.py --data-dir /path/to/dataset`
+2. Run the execution phase - `python3 run.py --query-file /path/to/query/json --out-dir /path/to/output/folder
+
+---
+
 ## 💡 Inspiration and Goal
 
 The project was developed in response to a Query Planning Challenge that required processing a 14GB+ multi-file dataset and executing 60+ diverse analytical queries. The primary goal was to achieve sub-second latency for all queries while strictly adhering to a limited memory budget (e.g., 14GB), a common constraint in modern cloud and embedded analytics.
