@@ -63,15 +63,64 @@ The performance and stability of FastQuery rely on solving two major classes of 
 
 ---
 
-## ✅ Accomplishments and Performance
+## Performance and Runtime
 
-FastQuery achieves a massive performance advantage over baseline approaches due to its aggressive pre-aggregation strategy.
+The following 5 queries given as part of the Challenge Readme are used to generate the execution times.
 
-| Metric | FastQuery Result | Baseline Result | Improvement |
-|--------|------------------|-----------------|-------------|
-| Total Query Time (5 queries) | 35 milliseconds (ms) | 52 seconds (s) | 99.9% Faster |
-| Memory Resilience | Stable on 60+ diverse queries | Failed (OOM) on high-cardinality queries | — |
-| Accuracy | Passed all 60+ test queries | Passed | Correctness maintained |
+```json
+[
+    {
+        "select": ["day", {"SUM": "bid_price"}],
+        "from": "events",
+        "where": [ {"col": "type", "op": "eq", "val": "impression"} ],
+        "group_by": ["day"]
+    },
+    {
+        "select": ["publisher_id", {"SUM": "bid_price"}],
+        "from": "events",
+        "where": [
+            {"col": "type", "op": "eq", "val": "impression"},
+            {"col": "country", "op": "eq", "val": "JP"},
+            {"col": "day", "op": "between", "val": ["2024-10-20", "2024-10-23"]}
+        ],
+        "group_by": ["publisher_id"]
+    },
+    {
+        "select": ["country", {"AVG": "total_price"}],
+        "from": "events",
+        "where": [{"col": "type", "op": "eq", "val": "purchase"}],
+        "group_by": ["country"],
+        "order_by": [{"col": "AVG(total_price)", "dir": "desc"}]
+    },
+    {
+        "select": ["advertiser_id", "type", {"COUNT": "*"}],
+        "from": "events",
+        "group_by": ["advertiser_id", "type"],
+        "order_by": [{"col": "COUNT(*)", "dir": "desc"}]
+    },
+    {
+        "select": ["minute", {"SUM": "bid_price"}],
+        "from": "events",
+        "where": [
+            {"col": "type", "op": "eq", "val": "impression"},
+            {"col": "day", "op": "eq", "val": "2024-06-01"}
+        ],
+        "group_by": ["minute"],
+        "order_by": [{"col": "minute", "dir": "asc"}]
+    }
+]
+```
+
+Here are the Runtimes -
+
+| **Query** | **Number of Rows** | **Baseline Model Time (ms)** | **My Model Time (ms)** |
+| --- | --- | --- | --- |
+| Q1 | 366 | 10918 | 2.430 |
+| Q2 | 1114 | 9908 | 26.141 |
+| Q3 | 12 | 8645 | 3.521 |
+| Q4 | 6616 | 9244 | 6.406 |
+| Q5 | 1440 | 10966 | 5.241 |
+| **Total** | **9548** | **49681** | **43.740** |
 
 ---
 
